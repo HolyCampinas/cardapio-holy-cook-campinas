@@ -41,9 +41,6 @@ input,textarea{font:inherit;color:var(--ink-strong)}
 .loja h1{font-size:1.3rem;font-weight:800;color:var(--ink-strong);margin:12px 0 2px;line-height:1.2}
 .loja-info{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.84rem;color:var(--gray)}
 .loja-info b{color:var(--green);font-weight:700}
-.trocar{display:flex;gap:6px;margin-top:12px}
-.trocar button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:7px 14px;font-size:.84rem;font-weight:700;color:var(--gray)}
-.trocar button.on{border-color:var(--red);color:var(--red);background:var(--red-bg)}
 .aviso{margin:12px 16px 0;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:.84rem;color:var(--ink);display:flex;gap:10px;align-items:flex-start}
 .aviso .ico{font-size:1.1rem;line-height:1.2}
 .aviso.fechado{background:var(--red-bg);color:var(--red-dark);font-weight:700}
@@ -178,7 +175,6 @@ input,textarea{font:inherit;color:var(--ink-strong)}
     <div class="loja-topo"><div class="loja-logo"><img src="img/logo.png" alt="Holy Cook"></div></div>
     <h1 id="loja-nome">Natal da Holy</h1>
     <div class="loja-info" id="loja-info"></div>
-    <div class="trocar" id="trocar" role="group" aria-label="Escolha a loja"></div>
   </header>
   <div class="aviso" id="aviso"></div>
 
@@ -213,14 +209,9 @@ input,textarea{font:inherit;color:var(--ink-strong)}
    CONFIGURAÇÃO — é aqui que muda loja, PIX, datas e preços.
    Preços: CARDÁPIO NATAL 2026 - CAMP, PAUL (iguais nas duas lojas).
    ===================================================================== */
-const LOJAS = {
-  campinas: { nome:'Campinas', end:'R. Cônego Nery, 463 · Jardim Guanabara', zap:'5519958715302', zapTxt:'(19) 95871-5302',
-              insta:'holycook.campinas', cardapio:'https://holycampinas.github.io/cardapio-holy-cook-campinas/',
-              pix:{ chave:'', titular:'' } },
-  paulinia: { nome:'Paulínia', end:'Av. José Paulino, 1615, Sala A · Pq. Irmãos Pedroso', zap:'5519990072339', zapTxt:'(19) 99007-2339',
-              insta:'holycook.paulinia', cardapio:'https://holycampinas.github.io/cardapio-holy-cook-paulinia/',
-              pix:{ chave:'', titular:'' } }
-};
+const LOJA = { nome:'Campinas', end:'R. Cônego Nery, 463 · Jardim Guanabara', zap:'5519958715302', zapTxt:'(19) 95871-5302',
+               insta:'holycook.campinas', cardapio:'https://holycampinas.github.io/cardapio-holy-cook-campinas/',
+               pix:{ chave:'', titular:'' } };
 const SINAL = 0.30;
 const INICIO_VENDAS = '2026-11-27';
 const ULTIMO_DIA_ENCOMENDA = '2026-12-14';   // depois disso, só o que estiver na loja
@@ -280,41 +271,31 @@ const HOJE = iso(new Date());
 const FECHADO = HOJE > ULTIMO_DIA_ENCOMENDA;
 
 // estado (fica salvo no aparelho)
-const salvo = JSON.parse(localStorage.getItem('holy-natal') || '{}');
-const params = new URLSearchParams(location.search);
+const salvo = JSON.parse(localStorage.getItem('holy-natal-' + LOJA.insta) || '{}');
 const st = {
-  loja: LOJAS[params.get('loja')] ? params.get('loja') : (LOJAS[salvo.loja] ? salvo.loja : 'campinas'),
   sacola: Array.isArray(salvo.sacola) ? salvo.sacola.filter(l => ITENS[l.id] && !ITENS[l.id].soLoja) : [],
   modo: salvo.modo || '', data: salvo.data || '', faixa: salvo.faixa || '',
   nome: salvo.nome || '', fone: salvo.fone || '', rua: salvo.rua || '', bairro: salvo.bairro || '', cep: salvo.cep || '', compl: salvo.compl || ''
 };
-const salvar = () => localStorage.setItem('holy-natal', JSON.stringify(st));
+const salvar = () => localStorage.setItem('holy-natal-' + LOJA.insta, JSON.stringify(st));
 const total = () => st.sacola.reduce((s, l) => s + ITENS[l.id].preco * l.q, 0);
 const qtdItem = id => st.sacola.filter(l => l.id === id).reduce((s, l) => s + l.q, 0);
 const desdeSacola = () => st.sacola.map(l => ITENS[l.id].desde).filter(Boolean).sort().pop() || '';
 
 /* ---------- topo ---------- */
 function renderLoja(){
-  const L = LOJAS[st.loja];
+  const L = LOJA;
   document.title = `Natal da Holy · ${L.nome}`;
   $('#loja-nome').textContent = `Holy Cook ${L.nome} · Natal`;
   $('#loja-info').innerHTML = FECHADO
     ? `<span>Encomendas encerradas</span><span>•</span><span>${esc(L.end)}</span>`
     : `<b>Encomendas até ${curto(ULTIMO_DIA_ENCOMENDA)}</b><span>•</span><span>Retirada ou entrega</span><span>•</span><span>Seg a sáb, 13h às 18h</span>`;
-  $('#trocar').innerHTML = Object.entries(LOJAS).map(([k, l]) =>
-    `<button type="button" data-loja="${k}" class="${k === st.loja ? 'on' : ''}" aria-pressed="${k === st.loja}">${esc(l.nome)}</button>`).join('');
   $('#aviso').className = 'aviso' + (FECHADO ? ' fechado' : '');
   $('#aviso').innerHTML = FECHADO
     ? `<span class="ico">🎄</span><span>As encomendas de Natal encerraram em ${curto(ULTIMO_DIA_ENCOMENDA)}. Vem pra loja: o que estiver pronto é seu, por ordem de chegada.</span>`
     : `<span class="ico">🎄</span><span>Monte seu pedido, escolha a data e pague <b>30% de sinal no PIX</b>. No final, é só mandar o pedido e o comprovante no nosso WhatsApp.</span>`;
   $('#rodape').innerHTML = `<b>Holy Cook ${esc(L.nome)}</b><br>${esc(L.end)}<br>WhatsApp ${esc(L.zapTxt)} · <a href="https://instagram.com/${L.insta}" target="_blank" rel="noopener">@${L.insta}</a><br><a href="${L.cardapio}">Ver o cardápio completo da loja</a><br><br>Itens de Natal por tempo limitado, enquanto durarem. Preços sujeitos a alteração.`;
 }
-$('#trocar').addEventListener('click', e => {
-  const b = e.target.closest('[data-loja]'); if (!b) return;
-  st.loja = b.dataset.loja; salvar(); renderLoja();
-  const u = new URL(location.href); u.searchParams.set('loja', st.loja); history.replaceState(null, '', u);
-});
-
 /* ---------- cardápio ---------- */
 function precoLinha(it){
   return it.rotulo ? `<small>${it.rotulo} </small>${brl(it.preco)}` : brl(it.preco);
@@ -431,7 +412,7 @@ function datasDisponiveis(){
 }
 
 function renderSacola(){
-  const L = LOJAS[st.loja];
+  const L = LOJA;
   const corpo = $('#sac-corpo');
   if (!st.sacola.length){
     corpo.innerHTML = `<div class="vazia"><b>Sua sacola está vazia</b>Escolha seus favoritos do Natal da Holy 🎄</div>`;
@@ -536,7 +517,7 @@ sac.addEventListener('click', e => {
   else if (t.dataset.data){ st.data = t.dataset.data; }
   else if (t.dataset.faixa){ st.faixa = t.dataset.faixa; }
   else if (t.hasAttribute('data-fechar2')){ fechar(); return; }
-  else if (t.id === 'copiar'){ navigator.clipboard?.writeText(LOJAS[st.loja].pix.chave).then(() => toast('Chave PIX copiada')); return; }
+  else if (t.id === 'copiar'){ navigator.clipboard?.writeText(LOJA.pix.chave).then(() => toast('Chave PIX copiada')); return; }
   else return;
   salvar(); atualizar(); renderSacola(); sac.scrollTop = top;
   if (t.dataset.data){ const c = sac.querySelector(`[data-data="${t.dataset.data}"]`); c?.scrollIntoView({inline:'center', block:'nearest'}); }
@@ -545,7 +526,7 @@ $('#sac-pe').addEventListener('click', e => { if (e.target.closest('[data-fechar
 sac.addEventListener('input', e => { const k = e.target.dataset.k; if (k){ st[k] = e.target.value; salvar(); e.target.closest('.campo')?.classList.remove('erro'); } });
 
 function enviar(){
-  const L = LOJAS[st.loja];
+  const L = LOJA;
   const faltas = [];
   const marca = (sel, ok) => { const el = $(sel); el?.classList.toggle('erro', !ok); if (!ok) faltas.push(el); };
   marca('#s-modo', !!st.modo);
