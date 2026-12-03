@@ -228,7 +228,7 @@ input,textarea{font:inherit;color:var(--ink-strong)}
 const LOJA = { nome:'Campinas', end:'R. Cônego Nery, 463 · Jardim Guanabara', zap:'5519958715302', zapTxt:'(19) 95871-5302',
                insta:'holycook.campinas', cardapio:'https://holycampinas.github.io/cardapio-holy-cook-campinas/',
                pix:{ chave:'19966610000172', nome:'DFTX COMERCIO LTDA', cidade:'Campinas' } };   // chave PIX + nome do recebedor como está no banco
-const SINAL = 0.30;
+const SINAL = 0.50;
 const INICIO_VENDAS = '2026-11-27';
 const ULTIMO_DIA_ENCOMENDA = '2026-12-14';   // depois disso, só o que estiver na loja
 const ULTIMA_DATA_ENTREGA = '2026-12-24';
@@ -301,7 +301,7 @@ function renderLoja(){
   $('#loja-nome').textContent = `Holy Cook ${L.nome}`;
   $('#loja-info').innerHTML = FECHADO
     ? `<span>Encomendas encerradas</span><span>•</span><span>${esc(L.end)}</span>`
-    : `<span>Somente retirada</span><span>•</span><span>Sinal de 30% no PIX</span>`;
+    : `<span>Somente retirada</span><span>•</span><span>Sinal de 50% no PIX</span>`;
   $('#prazo').hidden = FECHADO; $('#aviso').className = 'aviso fechado'; $('#aviso').hidden = !FECHADO;
   $('#aviso').innerHTML = FECHADO
     ? `<span class="ico">🎄</span><span>As encomendas de Natal encerraram em ${curto(ULTIMO_DIA_ENCOMENDA)}. Vem pra loja: o que estiver pronto é seu, por ordem de chegada.</span>`
@@ -487,7 +487,7 @@ function renderSacola(){
         <div class="total"><span>Total</span><span>${brl(sub)}</span></div>
       </div>
       <div class="sinal">
-        <div class="v"><span>Sinal de 30% no PIX</span><span>${brl(sinal)}</span></div>
+        <div class="v"><span>Sinal de 50% no PIX</span><span>${brl(sinal)}</span></div>
       </div>
     </div>`;
 
@@ -545,7 +545,7 @@ function renderPagamento(){
   try { const qr = qrcode(0, 'M'); qr.addData(codigo); qr.make(); qrImg = `<img src="${qr.createDataURL(8, 0)}" alt="QR code do PIX">`; } catch (e) {}
   $('#sac-corpo').innerHTML = `
     <div class="pag">
-      <div class="rot">Sinal de 30% do pedido</div>
+      <div class="rot">Sinal de 50% do pedido</div>
       <div class="valor">${brl(sinal)}</div>
       ${qrImg ? `<div class="qr">${qrImg}</div><p class="qr-txt">Escaneie o QR code no app do seu banco ou copie o código</p>` : ''}
       <button type="button" class="copiar" id="copiar">Copiar código PIX</button>
@@ -572,7 +572,7 @@ function enviar(){
     `*Retirada na loja:* ${fmtData(st.data)} · *Faixa:* ${st.faixa}`, '',
     `*Itens:*`, ...linhas, '',
     `*Total:* ${brl(sub)}`,
-    `*Sinal (30%):* ${brl(sinal)}`, '',
+    `*Sinal (50%):* ${brl(sinal)}`, '',
     'Segue o comprovante do sinal 👇'
   ].join('\n');
   registrarPedido(sub);
