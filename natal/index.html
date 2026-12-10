@@ -189,7 +189,7 @@ input,textarea{font:inherit;color:var(--ink-strong)}
 /* Pixel do Facebook (Meta). Preencha o ID para ligar; vazio = nada carrega.
    Eventos: PageView (entrada) · AddToCart · InitiateCheckout (abre a sacola) · AddPaymentInfo (gera o PIX).
    O Purchase NÃO sai daqui: o Sistema-HC manda pela API de Conversões quando o PIX é conferido no e-mail do Cora. */
-window.META_PIXEL = '';
+window.META_PIXEL = '1545720430203385';
 (function(){
   try { var c = new URLSearchParams(location.search).get('fbclid'); if (c) localStorage.setItem('holy-fbc', 'fb.1.' + Date.now() + '.' + c); } catch (e) {}
   if (!window.META_PIXEL) return;
